@@ -4,7 +4,21 @@ A small Laravel JSON API for wallets with balances in integer paise. SQLite stor
 
 ## Run locally
 
-With 64-bit PHP 8.4+, the PDO SQLite extension, and Composer installed, run `composer wallet` from the repository root. It installs dependencies, creates the SQLite file if needed, runs migrations, and starts the API on `http://127.0.0.1:8000`. Press Ctrl+C to stop it.
+You need 64-bit PHP 8.4+, the PDO SQLite extension, and Composer. From the repository root, copy the environment template if `.env` is missing.
+
+PowerShell
+
+```powershell
+Copy-Item .env.example .env
+```
+
+macOS or Linux
+
+```sh
+cp .env.example .env
+```
+
+Then run `composer wallet`. It installs dependencies, creates the SQLite file if needed, runs migrations, and starts the API on `http://127.0.0.1:8000`. Press Ctrl+C to stop it.
 
 Run the tests with `composer test`.
 
@@ -23,6 +37,12 @@ Create two accounts before trying the example transfer and use the IDs returned 
 
 The debit checks the available balance in the same SQL statement that subtracts the amount. The debit and credit share a database transaction, so a failed credit rolls back the debit.
 
-## What I’d change next
+## Retrying writes
 
-I’d add idempotency keys to deposits and transfers so clients can safely retry after a timeout.
+Send an optional `Idempotency-Key` header on a deposit or transfer. Use a new key for each intended money movement. Keys are case-sensitive and accept up to 128 letters, digits, dots, underscores, colons, or hyphens.
+
+Retry with the same key, account IDs, and amount. A successful retry returns `204` again without moving money. Reusing a successful key for a different request, including across the two endpoints, returns `409`. Failed requests leave the key available for a later retry. Successful keys persist in SQLite.
+
+## What I would change next
+
+I would add a test that races concurrent transfers against the same balance and checks that the total is conserved.
