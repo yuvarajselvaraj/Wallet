@@ -1,11 +1,15 @@
 *.log
 .DS_Store
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
 .phpactor.json
 .phpunit.result.cache
+/.agents/
+/.claude/
 /.codex
+/.junie/
+/.mcp.json
 /.cursor/
 /.idea
 /.nova
